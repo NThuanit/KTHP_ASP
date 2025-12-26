@@ -1,0 +1,181 @@
+1.
+[HttpPost]
+//[ValidateAntiForgeryToken]
+public ActionResult Create(Employee employee)
+{
+    try
+    {
+        db.Employees.Add(employee);
+        db.SaveChanges();
+        return Json(new {msg = "Them Thanh cong!" });
+    }
+    catch (Exception ex)
+    {
+        {
+            return Json(new { msg = "Co loi xay ra: " + ex.Message });
+        }
+    }
+}
+
+<div class="form-group">
+    <div class="col-md-offset-2 col-md-10">
+        <input type="button" value="Create" class="btn btn-primary" id="create" />
+    </div>
+</div>
+
+
+<div id="msg">
+    
+</div>
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+<script>
+    $(() => {
+        $("#create").click(() => {
+            var name = $("#name").val().trim();
+            var age = parseInt($("#age").val().trim());
+            var addr = $("#addr").val().trim();
+            var salary = parseInt($("#salary").val().trim());
+            var image = $("#image").val().trim();
+            var deptid = parseInt($("#deptid").val().trim());
+
+            if (!name || isNaN(age) || !addr || isNaN(salary) || !image || isNaN(deptid)) {
+                alert("Vui long nhap thong tin!");
+                return;
+            }
+
+            var emp = { name, age, addr, salary, image, deptid }
+
+            $.ajax({
+                url: "@Url.Action("Create")",
+                method: "POST",
+                dataType: "json",
+                contentType: "application/json;charset=utf-8",
+                data: JSON.stringify(emp),
+                success: ((res) => {
+                    $("#msg").text(res.msg);
+                }),
+                error: ((res) => {
+                    $("#msg").text("Co loi xay ra");
+                })
+            })
+        })
+    })
+</script>
+}
+
+2.  
+routes.MapMvcAttributeRoutes();
+defaults: new { controller = "Management", action = "Index", id = UrlParameter.Optional }
+
+3.
+rivate NhanVienContext db = new NhanVienContext();
+
+        [ChildActionOnly]
+        public PartialViewResult GetListDepart()
+        {
+            return PartialView(db.Departments.ToList());
+        }
+
+        [Route("GetEmpByDepart/{id}")]
+        public ActionResult GetEmpByDepart(int id)
+        {
+            var list = db.Employees.Where(e => e.deptid == id);
+            return View(list.ToList());
+        }
+
+@model IEnumerable<NguyenBaThuan_2022603360.Models.Department>
+
+@foreach(var item in Model)
+{
+    var url = "/GetEmpByDepart/" + item.deptid;
+
+    <li><a href="@url" class="nav-link">@item.deptname</a></li>
+}
+
+                <li>@Html.ActionLink("Index", "Index", "Management", new { area = "" }, new { @class = "nav-link" })</li>
+                <li>@Html.ActionLink("Thêm mới", "Index", "Management", new { area = "" }, new { @class = "nav-link" })</li>
+                @{
+                    Html.RenderAction("GetListDepart", "Management");
+                }
+                @if (Session["username"] == null)
+                {
+                    <li>@Html.ActionLink("Login", "Login", "Login", new { area = "" }, new { @class = "nav-link" })</li>
+
+                }
+
+
+
+4. 
+ NhanVienContext db = new NhanVienContext(); 
+ public ActionResult Index()
+ {
+     return View();
+ }
+
+ [HttpGet]
+ public ActionResult Login()
+ {
+     return View();  
+ }
+
+ [HttpPost]
+ public ActionResult Login(string username, string password)
+ {
+     var user = db.Accouts.SingleOrDefault(acc => acc.username == username && acc.password == password);
+     if (user == null)
+     {
+         ViewBag.msg = "Sai ten dang nhap hoac mat khau!";
+         return View();
+     }
+     else
+     {
+         Session["username"] = username;
+         return RedirectToAction("Index", "Management");
+     }
+ }
+
+ public ActionResult Logout()
+ {
+     Session.Abandon();
+     return RedirectToAction("Index", "Management");
+
+ }
+
+
+@{
+    ViewBag.Title = "Login";
+}
+
+<h2>Login</h2>
+
+@using (Html.BeginForm())
+{
+    <div class="my-3">
+        <label for="username" class="form-label">Tên đăng nhập</label>
+        <input type="text" name="username" class="form-control" placeholder="admin" />
+    </div>
+    <div class="my-3">
+        <label for="password" class="form-label">Mật khẩu</label>
+        <input type="password" name="password" class="form-control" placeholder="admin" />
+    </div>
+    <div class="my-3">
+        <button type="submit" class="btn btn-primary">Đăng nhập</button>
+    </div>
+}
+<div class="text-danger">@ViewBag.msg</div>
+
+ else
+ {
+     var username = Session["username"] as string;
+     <li><a class="nav-link">Chào mừng bạn &nbsp;@username</a></li>
+     <li>@Html.ActionLink("Logout", "Logout", "Login", new { area = "" }, new { @class = "nav-link" })</li>
+
+ }
+
+5.
